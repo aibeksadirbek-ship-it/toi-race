@@ -332,7 +332,16 @@ if(window.QRCode){
 }else{
  $("qrcode").textContent="QR кітапханасы жүктелмеді";
 }
+document.querySelectorAll(".vehicle-option").forEach(option=>{
+  option.onclick=()=>{
+    document.querySelectorAll(".vehicle-option").forEach(item=>{
+      item.classList.remove("selected");
+    });
 
+    option.classList.add("selected");
+    $("vehicle").value=option.dataset.value;
+  };
+});
 $("joinBtn").onclick=()=>{
  const name=$("name").value.trim();
  if(!name){

@@ -82,6 +82,79 @@ input{max-width:100%}
  font-weight:900;
  text-shadow:0 0 20px #ffae00;
 }
+
+#raceIntro{
+ position:fixed;
+ inset:0;
+ z-index:99999;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ flex-direction:column;
+ overflow:hidden;
+ background:
+ radial-gradient(circle at center,#172b48 0%,#050812 55%,#000 100%);
+ color:white;
+}
+
+#raceIntro.hidden{
+ display:none;
+}
+
+#raceIntro::before{
+ content:"";
+ position:absolute;
+ inset:-50%;
+ background:repeating-linear-gradient(
+  110deg,
+  transparent 0px,
+  transparent 70px,
+  rgba(0,210,255,.16) 72px,
+  transparent 76px
+ );
+ animation:raceLines .5s linear infinite;
+}
+
+#raceNumber{
+ position:relative;
+ z-index:2;
+ font-size:clamp(180px,40vw,480px);
+ font-weight:1000;
+ font-style:italic;
+ color:#fff;
+ text-shadow:
+  0 0 15px #00d9ff,
+  0 0 45px #007bff,
+  8px 12px 0 #153d75;
+ animation:numberImpact .65s ease-out;
+}
+
+#raceNumber.go{
+ color:#62ff83;
+ font-size:clamp(130px,28vw,330px);
+ text-shadow:0 0 25px #00ff66,0 0 70px #00ff66;
+}
+
+#raceTitle{
+ position:relative;
+ z-index:2;
+ font-size:clamp(25px,5vw,65px);
+ font-weight:1000;
+ letter-spacing:8px;
+ color:#00eaff;
+ text-shadow:0 0 25px #00aaff;
+}
+
+@keyframes numberImpact{
+ 0%{transform:scale(2.5);opacity:0}
+ 65%{transform:scale(.9);opacity:1}
+ 100%{transform:scale(1);opacity:1}
+}
+
+@keyframes raceLines{
+ to{transform:translateX(100px)}
+}
+
 </style>
 </head>
 <body>

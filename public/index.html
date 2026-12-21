@@ -349,23 +349,52 @@ $("micBtn").onclick=()=>{
  if(micActive)stopMic();else startMic();
 };
 
+
 $("startBtn").onclick=()=>{
  if(!hostMode)return;
  if(countdownTimer)clearInterval(countdownTimer);
+
+ const intro=$("raceIntro");
+ const number=$("raceNumber");
+
+ intro.classList.remove("hidden");
+ number.classList.remove("go");
+
  let n=3;
- $("countdown").textContent=n;
+
+ function showNumber(value,isGo=false){
+   number.classList.remove("go");
+   number.textContent=value;
+   if(isGo)number.classList.add("go");
+
+   number.style.animation="none";
+   void number.offsetWidth;
+   number.style.animation="numberImpact .65s ease-out";
+ }
+
  $("status").textContent="ДАЙЫНДАЛЫҢЫЗ!";
+
+ showNumber(3);
+
  countdownTimer=setInterval(()=>{
-  n--;
-  if(n>0){$("countdown").textContent=n;}
-  else{
-   clearInterval(countdownTimer);
-   $("countdown").textContent="GO!";
-   socket.emit("admin:start");
-   setTimeout(()=>$("countdown").textContent="",1000);
-  }
+   n--;
+
+   if(n>0){
+     showNumber(n);
+   }else{
+     clearInterval(countdownTimer);
+
+     showNumber("GO!",true);
+     socket.emit("admin:start");
+
+     setTimeout(()=>{
+       intro.classList.add("hidden");
+       number.classList.remove("go");
+     },900);
+   }
  },1000);
 };
+
 
 $("replayBtn").onclick=()=>{
  if(!hostMode)return;

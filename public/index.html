@@ -40,25 +40,25 @@ input{max-width:100%}
  transition:transform .12s linear;
  will-change:transform;
 }
-.trackline{height:13px;background:#34465e;border-radius:10px;flex:1;overflow:hidden}
-.progress{height:100%;width:0%;border-radius:10px}
-.flag{font-size:25px}
-#ranking{text-align:left;line-height:2}
-.hidden{display:none!important}
-#winner{font-size:clamp(25px,5vw,48px);color:#ffe45e}
-.small{font-size:13px;color:#aabbd0}
-/* ЖЕҢІМПАЗДЫҢ ЖЕКЕ ШОУЫ */
-#winnerShow{
- position:fixed;
- inset:0;
- z-index:9999;
- background:radial-gradient(circle,#243b58,#050812 75%);
- display:flex;
- flex-direction:column;
- align-items:center;
- justify-content:center;
- overflow:hidden;
- text-align:center;
+.trackline{
+ height:13px;
+ background:#34465e;
+ border-radius:10px;
+ flex:1;
+ overflow:visible;
+ position:relative;
+}
+.progress{
+ height:100%;
+ width:0%;
+ border-radius:10px;
+}
+.flag{
+ font-size:25px;
+ position:absolute;
+ right:-12px;
+ top:-10px;
+ z-index:2;
 }
 #winnerShow.hidden{display:none!important}
 #f1Car{

@@ -395,7 +395,7 @@ socket.on("state",data=>{
 $("qrPanel").classList.toggle("hidden",status!=="lobby");
  $("controlPanel").classList.toggle("hidden",hostMode&&status==="running");
 $("joinPanel").classList.toggle("hidden",status!=="lobby");
- $("hostPanel").classList.toggle("hidden",status==="running");
+ $("hostPanel").classList.toggle("hidden",!hostMode||status==="running");
  if(status==="running")$("status").textContent="🔥 ЖАРЫС БАСТАЛДЫ!";
  if(status==="finished")$("status").textContent="🏆 ЖАРЫС АЯҚТАЛДЫ!";
 

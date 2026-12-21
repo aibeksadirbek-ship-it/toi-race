@@ -418,6 +418,9 @@ const vehicles={
  toy:"🚘"
 };
 car.textContent=vehicles[p.vehicle]||"🏎️";
+ car.style.position="absolute";
+car.style.left=Math.max(0,Math.min(100,p.progress))+"%";
+car.style.transform="translateX(-100%)";
   car.style.filter="drop-shadow(0 0 6px "+p.color+")";
   const line=document.createElement("div");line.className="trackline";
   const bar=document.createElement("div");bar.className="progress";

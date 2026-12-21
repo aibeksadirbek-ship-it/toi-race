@@ -298,7 +298,21 @@ socket.on("state",data=>{
   const track=document.createElement("div");track.className="track";
   const lane=document.createElement("div");lane.className="lane";
   const name=document.createElement("span");name.className="playername";name.textContent=p.name;
-  const car=document.createElement("span");car.className="car";car.textContent="🏎️";
+ const car=document.createElement("span");
+car.className="car";
+const vehicles={
+ f1:"🏎️",
+ zhiguli:"🚗",
+ tractor:"🚜",
+ bus:"🚌",
+ taxi:"🚕",
+ jeep:"🚙",
+ truck:"🚚",
+ lambo:"🏎️",
+ police:"🚓",
+ toy:"🚘"
+};
+car.textContent=vehicles[p.vehicle]||"🏎️";
   car.style.filter="drop-shadow(0 0 6px "+p.color+")";
   const line=document.createElement("div");line.className="trackline";
   const bar=document.createElement("div");bar.className="progress";

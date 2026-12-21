@@ -28,7 +28,13 @@ input{max-width:100%}
 .track{background:#17283e;border-radius:10px;padding:10px;margin:12px 0}
 .lane{display:flex;align-items:center;gap:10px}
 .playername{min-width:80px;max-width:110px;overflow-wrap:anywhere;font-weight:bold}
-.car{font-size:30px}
+.car{
+ font-size:30px;
+ display:inline-block;
+ position:relative;
+ transition:transform .12s linear;
+ will-change:transform;
+}
 .trackline{height:13px;background:#34465e;border-radius:10px;flex:1;overflow:hidden}
 .progress{height:100%;width:0%;border-radius:10px}
 .flag{font-size:25px}

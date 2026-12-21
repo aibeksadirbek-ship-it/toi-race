@@ -424,7 +424,9 @@ car.textContent=vehicles[p.vehicle]||"🏎️";
   bar.style.width=Math.max(0,Math.min(100,p.progress))+"%";bar.style.background=p.color;
   line.appendChild(bar);
   const flag=document.createElement("span");flag.className="flag";flag.textContent="🏁";
-  lane.append(name,car,line,flag);track.appendChild(lane);$("tracks").appendChild(track);
+ line.style.position="relative";
+line.appendChild(car);
+lane.append(name,line,flag);
  });
 
  const sorted=[...players].sort((a,b)=>b.progress-a.progress);

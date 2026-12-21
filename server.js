@@ -10,7 +10,7 @@ app.use(express.static(path.join(__dirname, "public")));
 
 let players = new Map();
 let race = { status: "lobby", startedAt: null, winner: null };
-const FINISH = 100;
+const FINISH = 150;
 
 function snapshot() {
   return {

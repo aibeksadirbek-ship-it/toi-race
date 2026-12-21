@@ -15,7 +15,11 @@ const FINISH = 150;
 function snapshot() {
   return {
     players: [...players.values()].map(p => ({
-      id: p.id, name: p.name, color: p.color, progress: p.progress
+      id: p.id,
+name: p.name,
+color: p.color,
+vehicle: p.vehicle,
+progress: p.progress
     })),
     race
   };

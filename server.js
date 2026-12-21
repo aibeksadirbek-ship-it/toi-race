@@ -58,8 +58,8 @@ io.on("connection", socket => {
     if (!p) return;
     const strength = Math.max(0, Math.min(1, Number(level) || 0));
     // Noise gate and speed cap: ordinary loud speaking is enough; no need to shout.
-  if (strength > 0.06) {
-p.progress = Math.min(FINISH, p.progress + Math.min(2.0, (strength - 0.06) * 8.0));
+ if (strength > 0.12) {
+  p.progress = Math.min(FINISH, p.progress + Math.min(1.5, (strength - 0.12) * 5.0));
       if (p.progress >= FINISH && !race.winner) {
         race.winner = p.name;
         race.status = "finished";

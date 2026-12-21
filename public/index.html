@@ -497,6 +497,7 @@ $("tracks").appendChild(track);
 });
 
 socket.on("winner",data=>{
+ $("winnerShow").classList.remove("hidden");
  $("winnerName").textContent=data.name;
  $("winnerShow").classList.remove("hidden");
 

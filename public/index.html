@@ -478,8 +478,9 @@ async function startMic(){
   }
   listen();
  }catch(e){
-  $("notice").textContent="Микрофонға рұқсат беріңіз.";
- }
+  $("notice").textContent="Микрофон қатесі: "+e.name+" — "+e.message;
+  console.error(e);
+}
 }
 
 function stopMic(){

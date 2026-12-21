@@ -390,6 +390,9 @@ socket.on("state",data=>{
  $("joinPanel").classList.toggle("hidden",status==="running"||status==="finished");
 
  if(status==="lobby")$("status").textContent="ҚОНАҚТАРДЫҢ ҚОСЫЛУЫН КҮТУДЕ...";
+ document.querySelector("header").classList.toggle("hidden",status==="running");
+$("qrPanel").classList.toggle("hidden",status!=="lobby");
+$("joinPanel").classList.toggle("hidden",status!=="lobby");
  if(status==="running")$("status").textContent="🔥 ЖАРЫС БАСТАЛДЫ!";
  if(status==="finished")$("status").textContent="🏆 ЖАРЫС АЯҚТАЛДЫ!";
 

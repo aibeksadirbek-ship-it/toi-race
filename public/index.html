@@ -181,18 +181,63 @@ input{max-width:100%}
 <section class="panel" id="joinPanel">
 <h2>🏁 ЖАРЫСҚА ҚОСЫЛУ</h2>
 <input id="name" maxlength="20" placeholder="Атыңыз немесе лақап атыңыз">
-<p>Көлігіңізді таңдаңыз</p>
-<select id="vehicle">
-  <option value="f1">🏎️ Формула 1</option>
-  <option value="zhiguli">🚗 Жигули</option>
-  <option value="tractor">🚜 Трактор</option>
-  <option value="bus">🚌 Автобус</option>
-  <option value="taxi">🚕 Такси</option>
-  <option value="jeep">🚙 Джип</option>
-  <option value="truck">🚚 Жүк көлігі</option>
-  <option value="lambo">🏎️ Ламборгини</option>
-  <option value="police">🚓 Полиция</option>
-  <option value="toy">🧸 Ойыншық көлік</option>
+<p>🏁 КӨЛІГІҢДІ ТАҢДА</p>
+
+<div class="vehicle-grid">
+
+  <div class="vehicle-option selected" data-value="f1">
+    <div class="vehicle-img">🏎️</div>
+    <span>Формула 1</span>
+  </div>
+
+  <div class="vehicle-option" data-value="zhiguli">
+    <div class="vehicle-img">🚗</div>
+    <span>Жигули</span>
+  </div>
+
+  <div class="vehicle-option" data-value="tractor">
+    <div class="vehicle-img">🚜</div>
+    <span>Трактор</span>
+  </div>
+
+  <div class="vehicle-option" data-value="bus">
+    <div class="vehicle-img">🚌</div>
+    <span>Автобус</span>
+  </div>
+
+  <div class="vehicle-option" data-value="taxi">
+    <div class="vehicle-img">🚕</div>
+    <span>Такси</span>
+  </div>
+
+  <div class="vehicle-option" data-value="jeep">
+    <div class="vehicle-img">🚙</div>
+    <span>Джип</span>
+  </div>
+
+  <div class="vehicle-option" data-value="truck">
+    <div class="vehicle-img">🚚</div>
+    <span>Жүк көлігі</span>
+  </div>
+
+  <div class="vehicle-option" data-value="lambo">
+    <div class="vehicle-img">🏎️</div>
+    <span>Ламборгини</span>
+  </div>
+
+  <div class="vehicle-option" data-value="police">
+    <div class="vehicle-img">🚓</div>
+    <span>Полиция</span>
+  </div>
+
+  <div class="vehicle-option" data-value="toy">
+    <div class="vehicle-img">🚘</div>
+    <span>Ойыншық көлік</span>
+  </div>
+
+</div>
+
+<input type="hidden" id="vehicle" value="f1">
 </select>
 <br>
 <button id="joinBtn">ОЙЫНҒА ҚОСЫЛУ</button>

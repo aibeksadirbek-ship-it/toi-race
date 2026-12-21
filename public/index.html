@@ -295,6 +295,8 @@ $("replayBtn").onclick=()=>{
   stopMic();
   socket.emit("admin:replay");
   $("winner").textContent="";
+  $("winnerShow").classList.add("hidden");
+$("winnerName").textContent="";
   $("notice").textContent="Қонақтар QR-код арқылы қайта қосыла алады.";
   $("joinBtn").disabled=false;
   $("name").disabled=false;

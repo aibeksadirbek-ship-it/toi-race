@@ -436,6 +436,8 @@ car.style.transform="translateX(-100%)";
  line.style.position="relative";
 line.appendChild(car);
 lane.append(name,line,flag);
+  track.appendChild(lane);
+$("tracks").appendChild(track);
  });
 
  const sorted=[...players].sort((a,b)=>b.progress-a.progress);

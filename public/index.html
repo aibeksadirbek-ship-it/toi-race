@@ -3,167 +3,157 @@
 <html lang="kk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TOI RACE — LIVE</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOI RACE</title>
 <script src="/socket.io/socket.io.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#080d18;color:white;
- font-family:Arial,sans-serif;text-align:center;
-}
-header{padding:22px 10px;background:#101a2b;border-bottom:2px solid #00d9ff}
-h1{margin:0;color:#00e5ff;font-size:clamp(25px,5vw,42px)}
-header p{color:#aabbd0;letter-spacing:3px}
-main{max-width:1000px;margin:auto;padding:18px}
-.panel{
- background:#111d30;border:1px solid #263c58;
- border-radius:15px;padding:18px;margin:15px 0;
-}
-input,button{
- padding:13px;border-radius:9px;border:0;
- font-size:16px;margin:5px;
-}
-input{max-width:100%;background:#fff}
+body{margin:0;background:#080d18;color:white;font-family:Arial;text-align:center}
+header{padding:20px;background:#101a2b;border-bottom:2px solid #00d9ff}
+h1{color:#00e5ff;font-size:clamp(28px,5vw,48px);margin:0}
+header p{letter-spacing:3px;color:#b8c9dc}
+main{max-width:1100px;margin:auto;padding:16px}
+.panel{background:#111d30;border:1px solid #263c58;border-radius:16px;padding:18px;margin:15px 0}
+input,button{padding:12px;border:0;border-radius:9px;font-size:16px;margin:5px}
 button{background:#00c8e8;color:#00131b;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
-#color{width:55px;height:45px;padding:3px;vertical-align:middle}
+input{max-width:100%}
+#color{width:55px;height:42px;padding:3px}
+#qrStage{display:flex;justify-content:center;align-items:center;flex-direction:column;gap:12px}
+#qrcode{background:white;padding:12px;border-radius:12px;display:inline-block;min-width:220px;min-height:220px}
+#qrcode img,#qrcode canvas{display:block}
+#qrStage.hidden{display:none}
 #notice{color:#ffd166;min-height:24px}
-#countdown{font-size:65px;color:#ffe45e;font-weight:bold}
-.track{
- background:#17283e;border-radius:10px;padding:10px;
- margin:12px 0;text-align:left;overflow:hidden;
-}
+#countdown{font-size:64px;color:#ffe45e;font-weight:bold}
+.track{background:#17283e;border-radius:10px;padding:10px;margin:12px 0}
 .lane{display:flex;align-items:center;gap:10px}
-.car{font-size:30px;min-width:45px}
-.trackline{height:12px;background:#34465e;border-radius:10px;flex:1;overflow:hidden}
-.progress{height:100%;width:0%;border-radius:10px;background:#00e5ff}
-.playername{font-weight:bold;min-width:90px;overflow-wrap:anywhere}
-#finish{color:#ffe45e}
-.small{color:#aabbd0;font-size:13px}
+.playername{min-width:80px;max-width:110px;overflow-wrap:anywhere;font-weight:bold}
+.car{font-size:30px}
+.trackline{height:13px;background:#34465e;border-radius:10px;flex:1;overflow:hidden}
+.progress{height:100%;width:0%;border-radius:10px}
+.flag{font-size:25px}
 #ranking{text-align:left;line-height:2}
-.hidden{display:none}
+.hidden{display:none!important}
+#winner{font-size:clamp(25px,5vw,48px);color:#ffe45e}
+.small{font-size:13px;color:#aabbd0}
 </style>
 </head>
 <body>
 <header>
- <h1>🏎️ TOI RACE</h1>
- <p>VOICE POWER • LIVE RACE</p>
+<h1>🏎️ TOI RACE</h1>
+<p>VOICE POWER • LIVE RACE</p>
 </header>
 
 <main>
- <section class="panel" id="joinPanel">
-  <h2>🏁 ЖАРЫСҚА ҚОСЫЛУ</h2>
-  <input id="name" maxlength="20" placeholder="Атыңыз немесе лақап атыңыз">
-  <p>Көлік түсін таңдаңыз</p>
-  <input id="color" type="color" value="#00d9ff">
-  <br>
-  <button id="joinBtn">ОЙЫНҒА ҚОСЫЛУ</button>
-  <p class="small">Атыңызды жазып, көлік түсін таңдаңыз.</p>
- </section>
+<section class="panel" id="qrPanel">
+<h2>📱 ЖАРЫСҚА ҚОСЫЛУ ҮШІН QR-КОДТЫ СКАНЕРЛЕ!</h2>
+<div id="qrStage">
+<div id="qrcode"></div>
+<strong>Телефоныңмен сканерле де, жарысқа қосыл!</strong>
+</div>
+<p id="guestCount">Қатысушылар: 0</p>
+</section>
 
- <section class="panel">
-  <h2 id="status">ҚОНАҚТАРДЫҢ ҚОСЫЛУЫН КҮТУДЕ...</h2>
-  <div id="countdown"></div>
-  <p id="notice"></p>
-  <button id="micBtn" disabled>🎤 МИКРОФОНДЫ ҚОСУ</button>
-  <p class="small">Қалыпты дауыспен сөйлеңіз. Айқайлаудың қажеті жоқ.</p>
- </section>
+<section class="panel" id="joinPanel">
+<h2>🏁 ЖАРЫСҚА ҚОСЫЛУ</h2>
+<input id="name" maxlength="20" placeholder="Атыңыз немесе лақап атыңыз">
+<p>Көлік түсін таңдаңыз</p>
+<input id="color" type="color" value="#00d9ff">
+<br>
+<button id="joinBtn">ОЙЫНҒА ҚОСЫЛУ</button>
+</section>
 
- <section class="panel">
-  <h2>🏎️ LIVE RACE</h2>
-  <div id="tracks"></div>
-  <h2 id="finish"></h2>
- </section>
+<section class="panel">
+<h2 id="status">ҚОНАҚТАРДЫҢ ҚОСЫЛУЫН КҮТУДЕ...</h2>
+<div id="countdown"></div>
+<p id="notice"></p>
+<button id="micBtn" disabled>🎤 МИКРОФОНДЫ ҚОСУ</button>
+<p class="small">Қалыпты дауыспен сөйлеңіз. Айқайлаудың қажеті жоқ.</p>
+</section>
 
- <section class="panel">
-  <h2>🏆 LIVE РЕЙТИНГ</h2>
-  <div id="ranking">Әзірге қатысушы жоқ</div>
-  <p id="total">Қатысушылар: 0</p>
- </section>
+<section class="panel">
+<h2>🏎️ LIVE RACE</h2>
+<div id="tracks"></div>
+<div id="winner"></div>
+</section>
 
- <section class="panel hidden" id="hostPanel">
-  <h2>🎛️ ҰЙЫМДАСТЫРУШЫ</h2>
-  <button id="startBtn">🚦 ЖАРЫСТЫ БАСТАУ</button>
-  <button id="replayBtn">🔄 ҚАЙТА ОЙНАТУ</button>
-  <p class="small">Қайта ойнатқанда қонақтар қайта тіркеледі.</p>
- </section>
+<section class="panel">
+<h2>🏆 LIVE РЕЙТИНГ</h2>
+<div id="ranking">Әзірге қатысушы жоқ</div>
+</section>
+
+<section class="panel hidden" id="hostPanel">
+<h2>🎛️ ҰЙЫМДАСТЫРУШЫ</h2>
+<button id="startBtn">🚦 ЖАРЫСТЫ БАСТАУ</button>
+<button id="replayBtn">🔄 ҚАЙТА ОЙНАТУ</button>
+</section>
 </main>
 
 <script>
-const socket = io();
-const $ = id => document.getElementById(id);
-const hostMode = new URLSearchParams(location.search).get("host")==="1";
+const socket=io();
+const $=id=>document.getElementById(id);
+const hostMode=new URLSearchParams(location.search).get("host")==="1";
+if(hostMode)$("hostPanel").classList.remove("hidden");
 
-if(hostMode) $("hostPanel").classList.remove("hidden");
+let joined=false,micActive=false,micStream=null,audioContext=null,analyser=null;
+let lastRaceStatus="lobby",countdownTimer=null;
 
-let joined = false;
-let micStream = null;
-let audioContext = null;
-let analyser = null;
-let micActive = false;
-let countdownTimer = null;
+const joinUrl=location.origin;
+if(window.QRCode){
+ new QRCode($("qrcode"),{text:joinUrl,width:220,height:220,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+}else{
+ $("qrcode").textContent="QR кітапханасы жүктелмеді";
+}
 
-$("joinBtn").onclick = () => {
- const name = $("name").value.trim();
- if(!name){$("notice").textContent="Атыңызды жазыңыз!";return;}
+$("joinBtn").onclick=()=>{
+ const name=$("name").value.trim();
+ if(!name){$("notice").textContent="Атыңызды жазыңыз!";return}
  socket.emit("join",{name,color:$("color").value});
 };
 
 socket.on("joined",()=>{
- joined = true;
- $("notice").textContent="Сіз жарысқа қосылдыңыз! 🏎️";
+ joined=true;
+ $("notice").textContent="Жарысқа қосылдыңыз! 🏎️";
  $("joinBtn").disabled=true;
  $("name").disabled=true;
  $("color").disabled=true;
  $("micBtn").disabled=false;
 });
 
-socket.on("notice",message=>{
- $("notice").textContent=message;
-});
+socket.on("notice",msg=>$("notice").textContent=msg);
 
 socket.on("state",data=>{
- const players = data.players || [];
- const race = data.race || {};
- $("total").textContent="Қатысушылар: "+players.length;
+ const players=data.players||[];
+ const race=data.race||{};
+ const status=race.status||"lobby";
+
+ $("guestCount").textContent="Қатысушылар: "+players.length;
+ $("qrPanel").classList.toggle("hidden",status!=="lobby");
+ $("joinPanel").classList.toggle("hidden",status==="running"||status==="finished");
+
+ if(status==="lobby")$("status").textContent="ҚОНАҚТАРДЫҢ ҚОСЫЛУЫН КҮТУДЕ...";
+ if(status==="running")$("status").textContent="🔥 ЖАРЫС БАСТАЛДЫ!";
+ if(status==="finished")$("status").textContent="🏆 ЖАРЫС АЯҚТАЛДЫ!";
+
+ if(status==="lobby"&&lastRaceStatus!=="lobby"){
+  $("winner").textContent="";
+ }
+ lastRaceStatus=status;
 
  $("tracks").innerHTML="";
- players.forEach((p,i)=>{
-  const track=document.createElement("div");
-  track.className="track";
-  const lane=document.createElement("div");
-  lane.className="lane";
-
-  const name=document.createElement("span");
-  name.className="playername";
-  name.textContent=p.name;
-
-  const car=document.createElement("span");
-  car.className="car";
-  car.textContent="🏎️";
-  car.style.filter="drop-shadow(0 0 5px "+p.color+")";
-
-  const line=document.createElement("div");
-  line.className="trackline";
-  const progress=document.createElement("div");
-  progress.className="progress";
-  progress.style.width=Math.max(0,Math.min(100,p.progress))+"%";
-  progress.style.background=p.color;
-  line.appendChild(progress);
-
-  const flag=document.createElement("span");
-  flag.id="finish";
-  flag.textContent="🏁";
-
-  lane.append(name,car,line,flag);
-  track.appendChild(lane);
-  $("tracks").appendChild(track);
+ players.forEach(p=>{
+  const track=document.createElement("div");track.className="track";
+  const lane=document.createElement("div");lane.className="lane";
+  const name=document.createElement("span");name.className="playername";name.textContent=p.name;
+  const car=document.createElement("span");car.className="car";car.textContent="🏎️";
+  car.style.filter="drop-shadow(0 0 6px "+p.color+")";
+  const line=document.createElement("div");line.className="trackline";
+  const bar=document.createElement("div");bar.className="progress";
+  bar.style.width=Math.max(0,Math.min(100,p.progress))+"%";bar.style.background=p.color;
+  line.appendChild(bar);
+  const flag=document.createElement("span");flag.className="flag";flag.textContent="🏁";
+  lane.append(name,car,line,flag);track.appendChild(lane);$("tracks").appendChild(track);
  });
-
- if(race.status==="lobby") $("status").textContent="ҚОНАҚТАРДЫҢ ҚОСЫЛУЫН КҮТУДЕ...";
- if(race.status==="running") $("status").textContent="🔥 ЖАРЫС БАСТАЛДЫ!";
- if(race.status==="finished") $("status").textContent="🏆 ЖАРЫС АЯҚТАЛДЫ!";
 
  const sorted=[...players].sort((a,b)=>b.progress-a.progress);
  $("ranking").innerHTML="";
@@ -172,58 +162,53 @@ socket.on("state",data=>{
   row.textContent=(i+1)+". "+p.name+" — "+Math.floor(p.progress)+"%";
   $("ranking").appendChild(row);
  });
- if(players.length===0) $("ranking").textContent="Әзірге қатысушы жоқ";
+ if(!players.length)$("ranking").textContent="Әзірге қатысушы жоқ";
 });
 
 socket.on("winner",data=>{
- $("finish").textContent="🏆 ЖЕҢІМПАЗ: "+data.name+"!";
- $("status").textContent="🎉 ҚҰТТЫҚТАЙМЫЗ!";
+ $("winner").textContent="🏆 ЖЕҢІМПАЗ: "+data.name+"! 🎉";
  stopMic();
 });
 
 async function startMic(){
  try{
   micStream=await navigator.mediaDevices.getUserMedia({audio:true});
-  audioContext=new (window.AudioContext||window.webkitAudioContext)();
+  audioContext=new(window.AudioContext||window.webkitAudioContext)();
   await audioContext.resume();
   analyser=audioContext.createAnalyser();
   const source=audioContext.createMediaStreamSource(micStream);
   source.connect(analyser);
   analyser.fftSize=1024;
-  const data=new Uint8Array(analyser.fftSize);
+  const samples=new Uint8Array(analyser.fftSize);
   micActive=true;
   $("micBtn").textContent="🎤 МИКРОФОН ҚОСУЛЫ";
-  $("notice").textContent="Микрофон дайын! Жарыс басталғанда сөйлеңіз.";
+  $("notice").textContent="Микрофон дайын!";
   function listen(){
    if(!micActive)return;
-   analyser.getByteTimeDomainData(data);
+   analyser.getByteTimeDomainData(samples);
    let sum=0;
-   for(let i=0;i<data.length;i++){
-    const v=(data[i]-128)/128;
-    sum+=v*v;
+   for(let i=0;i<samples.length;i++){
+    const v=(samples[i]-128)/128;sum+=v*v;
    }
-   const rms=Math.sqrt(sum/data.length);
-   const level=Math.min(1,rms*8);
-   socket.emit("voice",level);
+   socket.emit("voice",Math.min(1,Math.sqrt(sum/samples.length)*8));
    setTimeout(()=>requestAnimationFrame(listen),100);
   }
   listen();
  }catch(e){
-  $("notice").textContent="Микрофонға рұқсат беріңіз немесе браузер баптауын тексеріңіз.";
+  $("notice").textContent="Микрофонға рұқсат беріңіз.";
  }
 }
 
 function stopMic(){
  micActive=false;
- if(micStream) micStream.getTracks().forEach(t=>t.stop());
- if(audioContext) audioContext.close();
+ if(micStream)micStream.getTracks().forEach(t=>t.stop());
+ if(audioContext)audioContext.close();
  $("micBtn").textContent="🎤 МИКРОФОНДЫ ҚОСУ";
 }
 
 $("micBtn").onclick=()=>{
  if(!joined)return;
- if(micActive){stopMic();return;}
- startMic();
+ if(micActive)stopMic();else startMic();
 };
 
 $("startBtn").onclick=()=>{
@@ -246,15 +231,16 @@ $("startBtn").onclick=()=>{
 
 $("replayBtn").onclick=()=>{
  if(!hostMode)return;
- if(confirm("Барлық қатысушыны өшіріп, жаңа жарыс бастаймыз ба?")){
+ if(confirm("Жаңа жарыс бастаймыз ба?")){
   stopMic();
   socket.emit("admin:replay");
+  $("winner").textContent="";
+  $("notice").textContent="Қонақтар QR-код арқылы қайта қосыла алады.";
   $("joinBtn").disabled=false;
   $("name").disabled=false;
   $("color").disabled=false;
   $("name").value="";
   joined=false;
-  $("notice").textContent="Жаңа ойынға қонақтар қайта қосыла алады.";
  }
 };
 </script>

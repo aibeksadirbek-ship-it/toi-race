@@ -529,7 +529,7 @@ async function startMic(){
    }
    const level=Math.min(1,Math.sqrt(sum/samples.length)*12);
 
-const percent=Math.round(level*100);
+const percent=Math.min(100,Math.round(level*100));
 $("micLevel").style.width=percent+"%";
 $("micPercent").textContent=percent+"%";
 $("micStatus").textContent=percent>5

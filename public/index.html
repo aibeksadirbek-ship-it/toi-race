@@ -481,7 +481,7 @@ async function startMic(){
    for(let i=0;i<samples.length;i++){
     const v=(samples[i]-128)/128;sum+=v*v;
    }
-   socket.emit("voice",Math.min(1,Math.sqrt(sum/samples.length)*8));
+   socket.emit("voice",Math.min(1,Math.sqrt(sum/samples.length)*12));
    setTimeout(()=>requestAnimationFrame(listen),100);
   }
   listen();

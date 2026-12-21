@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOI RACE</title>
+<script src="/socket.io/socket.io.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--bg:#071426;--panel:#10243d;--cyan:#3de6ff;--pink:#ff4db8;--gold:#ffd45a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17365a,#06101f 65%);color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:18px 10px 8px}h1{margin:0;font-size:clamp(30px,5vw,64px);letter-spacing:5px;color:#fff;text-shadow:0 0 10px var(--cyan),0 0 28px #168dff}
+.sub{color:#9ec6e8;letter-spacing:3px;font-size:12px}.wrap{max-width:1400px;margin:auto;padding:12px}
+.panel{background:#0c1e33;border:1px solid #285078;border-radius:16px;padding:16px;box-shadow:0 0 22px #00172d}
+.hidden{display:none!important}.tabs{display:flex;gap:8px;justify-content:center;margin:12px}.btn{border:0;border-radius:12px;padding:13px 20px;font-weight:900;letter-spacing:1px;cursor:pointer;color:#06101f;background:linear-gradient(90deg,var(--cyan),#8dffef);box-shadow:0 0 16px #20bde866}
+.btn.pink{background:linear-gradient(90deg,#ff55b7,#ffc0e6)}.btn.gold{background:linear-gradient(90deg,#ffc83d,#fff0a8)}
+input,select{width:100%;padding:13px;border-radius:10px;border:1px solid #42688b;background:#071426;color:white;font-size:17px;margin:8px 0}
+label{color:#a9cce8;font-size:13px}.joinbox{max-width:430px;margin:20px auto}.colors{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0}.swatch{width:32px;height:32px;border-radius:50%;border:3px solid #ffffff55;cursor:pointer}.swatch.sel{outline:3px solid white;outline-offset:3px}
+.trackarea{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}.lane{height:40px;position:relative;border-bottom:1px dashed #34516c;background:linear-gradient(90deg,#0a1a2c,#142d48);overflow:hidden}
+.lane:before{content:"";position:absolute;left:0;top:0;height:100%;width:8px;background:repeating-linear-gradient(0deg,#fff 0 6px,#17263b 6px 12px)}
+.car{position:absolute;top:4px;left:0;width:48px;height:30px;transition:left .12s linear;filter:drop-shadow(0 0 7px currentColor)}
+.car:before{content:"";position:absolute;left:0;top:9px;width:46px;height:15px;background:currentColor;border-radius:9px 13px 5px 5px;box-shadow:0 0 13px currentColor}
+.car:after{content:"";position:absolute;left:10px;top:4px;width:22px;height:10px;background:#bceaff;border-radius:8px 8px 0 0}
+.wheel{position:absolute;z-index:2;top:20px;left:8px;width:9px;height:9px;border-radius:50%;background:#020914;border:2px solid #8ba2b7;box-shadow:22px 0 #020914}
+.finish{position:absolute;right:3%;top:0;height:100%;width:10px;background:repeating-linear-gradient(0deg,#fff 0 7px,#111 7px 14px);box-shadow:0 0 12px white}
+.name{position:absolute;left:55px;top:12px;font-size:11px;color:#d9efff;white-space:nowrap;text-shadow:0 1px 3px #000}
+.board{position:absolute;right:12px;top:12px;background:#071426dd;border:1px solid #3c7098;border-radius:12px;padding:9px 12px;min-width:150px;max-width:210px;font-size:12px;z-index:5}
+.board b{display:block;color:var(--gold);margin-bottom:5px}.board div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 0}
+.status{text-align:center;color:#9ec6e8;padding:12px}.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px}
+#qrcode{background:white;padding:10px;display:inline-block;border-radius:8px;margin:10px}
+.count{font-size:clamp(44px,9vw,100px);font-weight:1000;color:var(--gold);text-shadow:0 0 22px #ff9d26;text-align:center}
+#winner{font-size:clamp(25px,5vw,54px);color:var(--gold);text-align:center;text-shadow:0 0 18px #ffba32;padding:12px}
+small{color:#8eacc9}.micmeter{height:9px;background:#1c3651;border-radius:8px;overflow:hidden;margin:8px 0}.micmeter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#30e5ff,#ff5ab9)}
+</style>
+</head>
+<body>
+<header><h1>TOI RACE</h1><div class="sub">VOICE POWER • LIVE RACE</div></header>
+<div class="tabs"><button class="btn" id="playerTab">ҚОНАҚ</button><button class="btn pink" id="adminTab">ҰЙЫМДАСТЫРУШЫ</button></div>
+<div class="wrap">
+<section id="player" class="panel joinbox">
+<h2>🏎️ Жарысқа қосылу</h2>
+<label>Атыңыз немесе лақап атыңыз (20 таңбаға дейін)</label><input id="nickname" maxlength="20" placeholder="Мысалы: DJ FAVORIT">
+<label>Көлік түсін таңдаңыз</label><div class="colors" id="colors"></div>
+<button class="btn" id="joinBtn" style="width:100%">ОЙЫНҒА ҚОСЫЛУ</button>
+<div id="micArea" class="hidden"><p id="micStatus">Микрофонды қосу үшін рұқсат беріңіз.</p><button class="btn pink" id="micBtn">МИКРОФОНДЫ ҚОСУ</button><div class="micmeter"><span id="meter"></span></div><small>Қатты айқайлаудың қажеті жоқ — қалыпты дауыспен сөйлеу жеткілікті.</small></div>
+</section>
+<section id="admin" class="panel hidden">
+<h2>🎛️ Жарысты басқару</h2><div class="controls"><button class="btn gold" id="startBtn">▶ START</button><button class="btn pink" id="replayBtn">↻ ҚАЙТА ОЙНАУ</button></div>
+<div style="text-align:center"><div id="qrcode"></div><p><small>Осы беттің мекенжайына арналған QR. Жариялау үшін сайт HTTPS мекенжайында тұруы керек.</small></p><button class="btn" id="copyBtn">ҚАТЫСУ СІЛТЕМЕСІН КӨШІРУ</button></div>
+</section>
+<section class="panel" style="margin-top:14px;position:relative;min-height:260px">
+<div class="status" id="gameStatus">ҚОНАҚТАРДЫҢ ҚОСЫЛУЫН КҮТУДЕ...</div><div class="count hidden" id="countdown"></div>
+<div id="winner"></div><div class="trackarea" id="tracks"></div>
+<div class="board"><b>🏆 LIVE РЕЙТИНГ</b><div id="ranking">Әзірге қатысушы жоқ</div></div>
+<div class="status" id="playerCount">Қатысушылар: 0</div>
+</section>
+</div>
+<script>
+const socket=io();let chosen="#29a8ff",myId=null,stream=null,audioCtx=null,raf=null;
+const palette=["#29a8ff","#ff3f65","#ffd43b","#34e28a","#bd65ff","#ff8b32","#28e0d4","#ff65c7","#d8e6f4","#a6e22e"];
+const colors=document.getElementById("colors");
+palette.forEach((c,i)=>{let s=document.createElement("button");s.className="swatch"+(!i?" sel":"");s.style.background=c;s.onclick=()=>{chosen=c;document.querySelectorAll(".swatch").forEach(x=>x.classList.remove("sel"));s.classList.add("sel")};colors.append(s)});
+const $=id=>document.getElementById(id);
+$("playerTab").onclick=()=>{$("player").classList.remove("hidden");$("admin").classList.add("hidden")};
+$("adminTab").onclick=()=>{$("admin").classList.remove("hidden");$("player").classList.add("hidden");makeQR()};
+function makeQR(){if(!$("qrcode").children.length)new QRCode($("qrcode"),{text:location.href.split("?")[0],width:150,height:150})}
+$("joinBtn").onclick=()=>{socket.emit("join",{name:$("nickname").value,color:chosen})};
+socket.on("joined",d=>{myId=d.id;$("micArea").classList.remove("hidden");$("micStatus").textContent="Тіркелдіңіз! Жарыс басталғанда микрофонды қосыңыз."});
+socket.on("notice",m=>alert(m));
+$("micBtn").onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({audio:true});audioCtx=new (window.AudioContext||window.webkitAudioContext)();const src=audioCtx.createMediaStreamSource(stream),an=audioCtx.createAnalyser();an.fftSize=512;src.connect(an);const data=new Uint8Array(an.frequencyBinCount);$("micStatus").textContent="Микрофон қосылды ✓";function loop(){an.getByteTimeDomainData(data);let sum=0;for(let v of data){let n=(v-128)/128;sum+=n*n}let rms=Math.sqrt(sum/data.length);let level=Math.max(0,Math.min(1,(rms-.015)*4));$("meter").style.width=(level*100)+"%";socket.emit("voice",level);raf=requestAnimationFrame(loop)}loop()}catch(e){$("micStatus").textContent="Микрофон ашылмады. HTTPS сайт пен рұқсат қажет."}};
+$("startBtn").onclick=()=>{ $("winner").textContent="";let n=3;$("countdown").classList.remove("hidden");$("countdown").textContent=n;const t=setInterval(()=>{n--;if(n>0)$("countdown").textContent=n;else{$("countdown").textContent="GO!";clearInterval(t);setTimeout(()=>{$("countdown").classList.add("hidden");socket.emit("admin:start")},700)}},1000)};
+$("replayBtn").onclick=()=>{if(confirm("Жаңа жарыс бастаймыз ба? Барлық қонақ қайта тіркеледі."))socket.emit("admin:replay")};
+$("copyBtn").onclick=()=>navigator.clipboard.writeText(location.href.split("?")[0]).then(()=>alert("Сілтеме көшірілді"));
+socket.on("winner",d=>{$("winner").textContent="🏆 ЖЕҢІМПАЗ: "+d.name+"!";});
+socket.on("state",s=>{const ps=s.players; $("playerCount").textContent="Қатысушылар: "+ps.length;$("gameStatus").textContent=s.race.status==="running"?"ЖАРЫС ЖҮРІП ЖАТЫР! ДАУЫС БЕРІҢІЗ!":s.race.status==="finished"?"ЖАРЫС АЯҚТАЛДЫ":"ҚОНАҚТАРДЫҢ ҚОСЫЛУЫН КҮТУДЕ...";
+$("tracks").innerHTML="";ps.forEach(p=>{let lane=document.createElement("div");lane.className="lane";let car=document.createElement("div");car.className="car";car.style.color=p.color;car.style.left=`calc(${Math.min(88,p.progress*.88)}% - 48px)`;car.innerHTML='<span class="wheel"></span>';let name=document.createElement("span");name.className="name";name.textContent=p.name;lane.append(car,name);let finish=document.createElement("div");finish.className="finish";lane.append(finish);$("tracks").append(lane)});
+let sorted=[...ps].sort((a,b)=>b.progress-a.progress);$("ranking").innerHTML=sorted.length?sorted.slice(0,8).map((p,i)=>`${i+1}. ${p.name}`).join("<br>"):"Әзірге қатысушы жоқ";});
+if(location.protocol==="https:")makeQR();
+</script>
+</body></html>

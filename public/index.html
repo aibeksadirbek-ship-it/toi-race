@@ -36,6 +36,52 @@ input{max-width:100%}
 .hidden{display:none!important}
 #winner{font-size:clamp(25px,5vw,48px);color:#ffe45e}
 .small{font-size:13px;color:#aabbd0}
+/* ЖЕҢІМПАЗДЫҢ ЖЕКЕ ШОУЫ */
+#winnerShow{
+ position:fixed;
+ inset:0;
+ z-index:9999;
+ background:radial-gradient(circle,#243b58,#050812 75%);
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+ text-align:center;
+}
+#winnerShow.hidden{display:none!important}
+#f1Car{
+ font-size:clamp(90px,18vw,190px);
+ animation:driftIn 3s ease-out forwards;
+ filter:drop-shadow(0 0 25px #00d9ff);
+}
+@keyframes driftIn{
+ 0%{transform:translateX(-120vw) rotate(-15deg) scale(.8)}
+ 65%{transform:translateX(30px) rotate(12deg) scale(1.1)}
+ 80%{transform:translateX(-10px) rotate(-5deg)}
+ 100%{transform:translateX(0) rotate(0) scale(1)}
+}
+#smoke{
+ font-size:45px;
+ animation:smoke 1.5s infinite alternate;
+}
+@keyframes smoke{
+ from{opacity:.3;transform:scale(.8)}
+ to{opacity:1;transform:scale(1.3)}
+}
+#trophy{
+ font-size:clamp(65px,12vw,120px);
+ animation:shine 1.5s infinite alternate;
+}
+@keyframes shine{
+ to{filter:drop-shadow(0 0 30px gold);transform:scale(1.12)}
+}
+#winnerName{
+ color:#ffe45e;
+ font-size:clamp(30px,7vw,75px);
+ font-weight:900;
+ text-shadow:0 0 20px #ffae00;
+}
 </style>
 </head>
 <body>
@@ -87,6 +133,14 @@ input{max-width:100%}
 <button id="startBtn">🚦 ЖАРЫСТЫ БАСТАУ</button>
 <button id="replayBtn">🔄 ҚАЙТА ОЙНАТУ</button>
 </section>
+<div id="winnerShow" class="hidden">
+ <div id="f1Car">🏎️</div>
+ <div id="smoke">💨 💨 💨</div>
+ <div id="trophy">🏆</div>
+ <h1>ЖЕҢІМПАЗ!</h1>
+ <div id="winnerName"></div>
+ <p style="color:#00e5ff;font-size:25px">TOI RACE CHAMPION</p>
+</div>
 </main>
 
 <script>
@@ -166,7 +220,13 @@ socket.on("state",data=>{
 });
 
 socket.on("winner",data=>{
- $("winner").textContent="🏆 ЖЕҢІМПАЗ: "+data.name+"! 🎉";
+ $("winnerName").textContent=data.name;
+ $("winnerShow").classList.remove("hidden");
+
+ $("f1Car").style.animation="none";
+ void $("f1Car").offsetWidth;
+ $("f1Car").style.animation="";
+
  stopMic();
 });
 

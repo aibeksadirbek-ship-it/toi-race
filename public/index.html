@@ -250,8 +250,18 @@ if(window.QRCode){
 
 $("joinBtn").onclick=()=>{
  const name=$("name").value.trim();
- if(!name){$("notice").textContent="Атыңызды жазыңыз!";return}
- socket.emit("join",{name,color:$("color").value});
+ if(!name){
+   $("notice").textContent="Атыңызды жазыңыз!";
+   return;
+ }
+
+ const vehicle=$("vehicle").value;
+
+ socket.emit("join",{
+   name,
+   vehicle,
+   color:"#00d9ff"
+ });
 };
 
 socket.on("joined",()=>{

@@ -27,13 +27,26 @@ io.on("connection", socket => {
 
   socket.on("join", data => {
     if (race.status === "running") return socket.emit("notice", "Жарыс жүріп жатыр. Келесі раундты күтіңіз.");
+
     const name = String(data?.name || "").trim().slice(0, 20);
     const color = /^#[0-9a-fA-F]{6}$/.test(data?.color) ? data.color : "#29a8ff";
+    const vehicle = String(data?.vehicle || "f1");
+
+    const allowedVehicles = ["f1", "zhiguli", "tractor", "bus", "taxi", "jeep", "truck", "lambo", "police", "toy"];
+
     if (!name) return socket.emit("notice", "Атыңызды жазыңыз.");
-    players.set(socket.id, { id: socket.id, name, color, progress: 0 });
+
+    players.set(socket.id, {
+        id: socket.id,
+        name,
+        color,
+        vehicle: allowedVehicles.includes(vehicle) ? vehicle : "f1",
+        progress: 0
+    });
+
     socket.emit("joined", { id: socket.id });
     broadcast();
-  });
+});
 
   socket.on("voice", level => {
     if (race.status !== "running") return;

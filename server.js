@@ -55,21 +55,45 @@ io.on("connection", socket => {
 
   socket.on("voice", level => {
     if (race.status !== "running") return;
+
     const p = players.get(socket.id);
     if (!p) return;
+
     const strength = Math.max(0, Math.min(1, Number(level) || 0));
-    // Noise gate and speed cap: ordinary loud speaking is enough; no need to shout.
- if (strength > 0.12) {
-  p.progress = Math.min(FINISH, p.progress + Math.min(1.5, (strength - 0.12) * 5.0));
-      if (p.progress >= FINISH && !race.winner) {
-        race.winner = p.name;
-        race.status = "finished";
-        console.log("🏆 WINNER:", p.name);
-io.emit("winner", { name: p.name });
-      }
-      broadcast();
+
+    if (strength > 0.12) {
+        p.progress = Math.min(
+            FINISH,
+            p.progress + Math.min(1.5, (strength - 0.12) * 5.0)
+        );
+
+        if (
+            p.progress >= FINISH &&
+            !finishOrder.some(item => item.id === p.id)
+        ) {
+            finishOrder.push({
+                id: p.id,
+                name: p.name
+            });
+
+            if (finishOrder.length === 1) {
+                race.winner = p.name;
+                console.log("🏆 WINNER:", p.name);
+                io.emit("winner", { name: p.name });
+            }
+
+            if (
+                finishOrder.length >= 3 ||
+                finishOrder.length >= players.size
+            ) {
+                race.status = "finished";
+                io.emit("top3", finishOrder.slice(0, 3));
+            }
+        }
+
+        broadcast();
     }
-  });
+});
 
   socket.on("admin:start", () => {
     if (race.status === "running" || players.size === 0) return;

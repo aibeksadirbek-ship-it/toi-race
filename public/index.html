@@ -637,6 +637,22 @@ $("winnerName").textContent="";
   joined=false;
  }
 };
+socket.on("top3", data => {
+    stopMic();
+
+    setTimeout(() => {
+        $("winnerShow").classList.add("hidden");
+
+        let result = "🏆 ЖАРЫС НӘТИЖЕСІ\n\n";
+        const medals = ["🥇", "🥈", "🥉"];
+
+        data.forEach((p, i) => {
+            result += medals[i] + " " + p.name + "\n";
+        });
+
+        alert(result);
+    }, 5000);
+});
 </script>
 </body>
 </html>

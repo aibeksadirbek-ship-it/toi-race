@@ -81,6 +81,7 @@ io.emit("winner", { name: p.name });
   socket.on("admin:replay", () => {
     race = { status: "lobby", startedAt: null, winner: null };
     players.clear();
+    finishOrder = [];
     broadcast();
   });
 

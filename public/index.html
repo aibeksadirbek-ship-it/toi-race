@@ -497,15 +497,15 @@ $("tracks").appendChild(track);
 });
 
 socket.on("winner",data=>{
- $("winnerShow").classList.remove("hidden");
- $("winnerName").textContent=data.name;
- $("winnerShow").classList.remove("hidden");
+  $("winnerName").textContent=data.name;
 
- $("f1Car").style.animation="none";
- void $("f1Car").offsetWidth;
- $("f1Car").style.animation="";
+  $("winnerShow").classList.remove("hidden");
 
- stopMic();
+  $("f1Car").style.animation="none";
+  void $("f1Car").offsetWidth;
+  $("f1Car").style.animation="";
+
+  stopMic();
 });
 
 async function startMic(){

@@ -63,7 +63,8 @@ io.on("connection", socket => {
       if (p.progress >= FINISH && !race.winner) {
         race.winner = p.name;
         race.status = "finished";
-        io.emit("winner", { name: p.name });
+        console.log("🏆 WINNER:", p.name);
+io.emit("winner", { name: p.name });
       }
       broadcast();
     }
